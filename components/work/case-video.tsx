@@ -16,9 +16,17 @@ type Props = {
   title: string;
   /** Bottom-left "// …" label. */
   label: string;
+  /** Study pages: no chrome bar and no corner label, just the frame. */
+  plain?: boolean;
 };
 
-export default function CaseVideo({ src, poster, title, label }: Props) {
+export default function CaseVideo({
+  src,
+  poster,
+  title,
+  label,
+  plain = false,
+}: Props) {
   const reduced = useReducedMotionSafe();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -59,7 +67,11 @@ export default function CaseVideo({ src, poster, title, label }: Props) {
   return (
     <div className="overflow-hidden rounded-xl border border-rule bg-raised">
       {/* Chrome bar */}
-      <div className="flex items-center gap-3 border-b border-rule px-4 py-2.5">
+      <div
+        className={`items-center gap-3 border-b border-rule px-4 py-2.5 ${
+          plain ? "hidden" : "flex"
+        }`}
+      >
         <span className="flex gap-1.5" aria-hidden="true">
           <span className="h-2 w-2 rounded-full bg-rule-strong" />
           <span className="h-2 w-2 rounded-full bg-rule-strong" />
@@ -85,9 +97,11 @@ export default function CaseVideo({ src, poster, title, label }: Props) {
           className="absolute inset-0 h-full w-full object-cover"
           aria-label={title}
         />
-        <span className="label absolute bottom-3 left-4 normal-case tracking-normal text-paper-dim">
-          {label}
-        </span>
+        {plain ? null : (
+          <span className="label absolute bottom-3 left-4 normal-case tracking-normal text-paper-dim">
+            {label}
+          </span>
+        )}
         <button
           type="button"
           onClick={toggle}

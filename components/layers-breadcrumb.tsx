@@ -50,6 +50,9 @@ function readableText(node: Node): string {
   return Array.from(node.childNodes).map(readableText).join(" ");
 }
 
+/** A case study, or a project page built on the same template (not NYX). */
+const STUDY_PAGE = /^\/(case-studies\/[^/]+|projects\/(?!nyx$)[^/]+)$/;
+
 const MAX_LABEL = 28;
 
 /** Collapse whitespace, drop the trailing period, clamp for the tiny chip. */
@@ -181,6 +184,10 @@ export default function LayersBreadcrumb() {
     };
   }, [pathname]);
 
+  // Study pages carry their own section pill at the bottom of the screen;
+  // two chips naming the same section would be one too many.
+  if (pathname && STUDY_PAGE.test(pathname)) return null;
+
   return (
     <div
       aria-hidden="true"
@@ -189,7 +196,10 @@ export default function LayersBreadcrumb() {
       <span className="font-bold text-cream">{site.name}</span>
       <Chevron />
       <Segment label={pageName(pathname)} />
-      {section ? (
+      {/* A list page's only section carries the page's own name: once is
+          enough. */}
+      {section &&
+      section.toLowerCase() !== pageName(pathname).toLowerCase() ? (
         <>
           <Chevron />
           <Segment label={section} className="text-paper" />

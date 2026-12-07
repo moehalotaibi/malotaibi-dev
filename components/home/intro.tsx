@@ -1,32 +1,29 @@
-"use client";
-
-// Intro — the profile card. Left: a small portrait (tilts on hover), the
-// name set large, the role line, the lead sentence and two actions (About
-// and the CV). Right: quick facts in a ruled column, so the card's right
-// half carries information instead of one lonely button. The last fact
-// lists his certificates, each with the issuer's small logo and a link to
-// the certificate itself. The long bio lives on /about only.
+// Intro: the profile card, a short version of the About page in the same
+// design. Left: the small portrait, the name, the role and email, one
+// sentence, two one-line facts (languages, certificates with each issuer's
+// logo) and the links. Right: where he works now and where he worked
+// before, then one solid button to the About page. The details of each job
+// are left out on purpose: they are the reason to click through.
 //
-// The portrait stays small on purpose (Moe: "my pic is so big" on an
-// earlier version). The card is `relative` so the decorative spine passes
-// behind it instead of drawing across it.
+// The portrait stays small (Moe: "my pic is so big" on an earlier
+// version). The card is `relative` so the decorative spine passes behind
+// it instead of drawing across it. Every fact is read from the content it
+// already lives in, so the card cannot drift from the About page.
 
 import Image from "next/image";
+import Link from "next/link";
 import MotionReveal from "@/components/motion/motion-reveal";
-import TiltCard from "@/components/motion/tilt-card";
-import CvPill from "@/components/about/cv-pill";
-import { Brand } from "@/components/icons";
+import {
+  BUTTON_OUTLINE,
+  BUTTON_SOLID,
+  FactLine,
+  IconLinks,
+  PROFILE_H2,
+  ProfileHead,
+} from "@/components/about/profile-parts";
+import { RowHead, longPeriod } from "@/components/about/row-parts";
+import { Brand, UI } from "@/components/icons";
 import { certifications, intro, roles, site } from "@/lib/content";
-import { PillLink } from "./motion-kit";
-
-// Every fact is read from the content it already lives in, so the card
-// cannot drift from the About page.
-const current = roles[0];
-const facts = [
-  { label: "Now", value: `${current.title}, ${current.org}` },
-  { label: "Based in", value: site.location },
-  { label: "Languages", value: intro.languages },
-];
 
 // Each named certificate, joined to its full record for the title and link.
 const certified = intro.certified.map((entry) => ({
@@ -34,81 +31,54 @@ const certified = intro.certified.map((entry) => ({
   record: certifications.find((c) => c.issuer === entry.issuer),
 }));
 
-const ROW = "lg:border-t lg:border-rule lg:py-3.5";
-
 export default function IntroSection() {
   return (
     <section className="shell pb-section pt-section" aria-label="About Mohammed">
       <MotionReveal>
-        <div className="card relative grid gap-8 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-0">
+        <div className="card relative grid gap-6 p-6 md:p-8 lg:grid-cols-2 lg:gap-0">
           {/* Who */}
-          <div className="flex flex-col gap-6 sm:flex-row sm:gap-7 lg:pe-10">
-            <TiltCard max={6} className="shrink-0 self-start">
-              <div className="relative h-24 w-24 overflow-hidden rounded-2xl border border-rule bg-raised md:h-32 md:w-32">
-                <Image
-                  src="/work/mohammed-avatar.jpg"
-                  alt={site.fullName}
-                  fill
-                  sizes="128px"
-                  className="object-cover object-top"
-                />
-              </div>
-            </TiltCard>
+          <div className="flex flex-col gap-4 lg:pe-10">
+            <ProfileHead heading="h2" />
 
-            <div className="min-w-0">
-              <p className="label">{"// about"}</p>
-              <h2 className="mt-2 font-display text-h2 font-semibold text-cream">
-                {site.fullName}
-              </h2>
-              <p className="label mt-2.5 text-accent-green">
-                {intro.accentTitle.join(" · ")}
-              </p>
-              <p className="mt-5 max-w-[44ch] text-lead text-paper">
-                {intro.lead}
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <PillLink href="/about">About Me</PillLink>
-                <CvPill />
-              </div>
-            </div>
-          </div>
+            <p className="max-w-xl text-sm leading-5 text-paper-mid">
+              {intro.lead}
+            </p>
 
-          {/* Quick facts: two columns under the bio, one ruled column on lg */}
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-rule pt-6 lg:grid-cols-1 lg:content-center lg:gap-y-0 lg:border-s lg:border-t-0 lg:ps-10 lg:pt-0">
-            {facts.map((fact, i) => (
-              <div key={fact.label} className={i > 0 ? ROW : "lg:pb-3.5"}>
-                <dt className="label">{fact.label}</dt>
-                <dd className="mt-1.5 text-meta text-paper">{fact.value}</dd>
-              </div>
-            ))}
+            <div className="flex flex-col gap-2">
+              <FactLine
+                mark={<UI name="globe" className="h-4 w-4 shrink-0" />}
+                label="Languages"
+              >
+                <span>{intro.languages}</span>
+              </FactLine>
 
-            {/* Certified: issuer logo + name, each linking to its certificate */}
-            <div className={`col-span-2 lg:col-span-1 ${ROW} lg:pb-0`}>
-              <dt className="label">Certified</dt>
-              <dd className="mt-2.5">
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:max-w-xs lg:max-w-none">
+              <FactLine
+                mark={<UI name="check" className="h-4 w-4 shrink-0" />}
+                label="Certified"
+              >
+                <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {certified.map((cert) => {
                     const mark =
                       "image" in cert ? (
                         <Image
                           src={cert.image}
                           alt=""
-                          width={20}
-                          height={20}
-                          className="h-5 w-5 rounded-[5px]"
+                          width={16}
+                          height={16}
+                          className="h-4 w-4 rounded-[4px]"
                         />
                       ) : (
-                        <Brand slug={cert.brand} colored className="h-4 w-4" />
+                        <Brand slug={cert.brand} colored className="h-3.5 w-3.5" />
                       );
+                    const title = cert.record?.title ?? cert.label;
                     const inner = (
                       <>
-                        <span className="grid h-5 w-5 shrink-0 place-items-center">
+                        <span className="grid h-4 w-4 shrink-0 place-items-center">
                           {mark}
                         </span>
                         {cert.label}
                       </>
                     );
-                    const title = cert.record?.title ?? cert.label;
                     return (
                       <li key={cert.issuer}>
                         {cert.record?.href ? (
@@ -118,14 +88,14 @@ export default function IntroSection() {
                             rel="noopener noreferrer"
                             title={title}
                             aria-label={`${title}, ${cert.issuer}. Opens the certificate`}
-                            className="inline-flex items-center gap-2 text-meta text-paper transition-opacity hover:opacity-70"
+                            className="inline-flex items-center gap-1.5 text-paper transition-opacity hover:opacity-70"
                           >
                             {inner}
                           </a>
                         ) : (
                           <span
                             title={title}
-                            className="inline-flex items-center gap-2 text-meta text-paper"
+                            className="inline-flex items-center gap-1.5 text-paper"
                           >
                             {inner}
                           </span>
@@ -134,9 +104,50 @@ export default function IntroSection() {
                     );
                   })}
                 </ul>
-              </dd>
+              </FactLine>
             </div>
-          </dl>
+
+            <div className="mt-auto flex flex-wrap items-center gap-0.5 pt-1">
+              <IconLinks />
+              <a
+                href={site.cv}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${BUTTON_OUTLINE} ms-auto`}
+              >
+                View CV
+              </a>
+            </div>
+          </div>
+
+          {/* Where: the jobs, names and dates only */}
+          <div className="flex flex-col gap-2 border-t border-rule pt-6 lg:border-s lg:border-t-0 lg:ps-10 lg:pt-0">
+            <h3 className={PROFILE_H2}>Experience</h3>
+            <div className="flex flex-col gap-4">
+              {roles.map((role) => (
+                <div
+                  key={role.org}
+                  className="flex items-start justify-between gap-3"
+                >
+                  <RowHead
+                    heading="h4"
+                    title={role.org}
+                    subtitle={role.title}
+                    badge={role.period.endsWith("Now") ? "Working" : undefined}
+                    lines={[longPeriod(role.period), role.place].filter(
+                      (line): line is string => Boolean(line),
+                    )}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-auto flex justify-center pt-4">
+              <Link href="/about" className={BUTTON_SOLID}>
+                More about me
+                <UI name="arrow-right" className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
         </div>
       </MotionReveal>
     </section>

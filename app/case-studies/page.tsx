@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import MotionReveal from "@/components/motion/motion-reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/stagger";
-import SectionHeader from "@/components/section-header";
-import CaseStudyCard from "@/components/work/case-study-card";
+import { ListShell } from "@/components/work/study-page";
+import { StudyWorkCard } from "@/components/work/work-cards";
 import { caseStudies, workIntro } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -12,32 +11,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/case-studies" },
 };
 
-// Server page (metadata) — interactivity lives in the client cards.
+// Case Studies: one narrow column, a small title, the cards two across.
+// Each card is a plain link to its study. Server page.
 export default function CaseStudiesPage() {
   return (
-    <>
-      {/* Title */}
-      <section className="shell pb-12 pt-24 md:pt-28">
-        <MotionReveal>
-          <SectionHeader as="h1" size="lg" title="Case Studies" badge="list" />
-        </MotionReveal>
-        <MotionReveal delay={80} y={12}>
-          <p className="mt-8 max-w-[48ch] text-lead text-paper-mid">
-            {workIntro}
-          </p>
-        </MotionReveal>
-      </section>
-
-      {/* Cards */}
-      <section className="shell pb-section" aria-label="Case studies">
-        <StaggerGroup className="space-y-6" stagger={0.08}>
-          {caseStudies.map((study) => (
-            <StaggerItem key={study.slug}>
-              <CaseStudyCard study={study} />
+    <ListShell title="Case Studies" intro={workIntro}>
+      <section aria-label="Case studies" className="mt-8">
+        <StaggerGroup className="grid gap-2.5 sm:grid-cols-2" stagger={0.05}>
+          {caseStudies.map((study, i) => (
+            <StaggerItem key={study.slug} className="h-full">
+              <StudyWorkCard study={study} eager={i < 4} />
             </StaggerItem>
           ))}
         </StaggerGroup>
       </section>
-    </>
+    </ListShell>
   );
 }

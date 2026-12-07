@@ -18,6 +18,10 @@ import {
   siGit,
   siBlender,
   siMiro,
+  siSwift,
+  siXcode,
+  siTauri,
+  siPython,
   siGoogle,
   siMeta,
   siUdacity,
@@ -49,6 +53,10 @@ const BRANDS: Record<BrandSlug, { title: string; path: string; hex: string }> = 
   git: { title: siGit.title, path: siGit.path, hex: siGit.hex },
   blender: { title: siBlender.title, path: siBlender.path, hex: siBlender.hex },
   miro: { title: siMiro.title, path: siMiro.path, hex: siMiro.hex },
+  swift: { title: siSwift.title, path: siSwift.path, hex: siSwift.hex },
+  xcode: { title: siXcode.title, path: siXcode.path, hex: siXcode.hex },
+  tauri: { title: siTauri.title, path: siTauri.path, hex: siTauri.hex },
+  python: { title: siPython.title, path: siPython.path, hex: siPython.hex },
   google: { title: siGoogle.title, path: siGoogle.path, hex: siGoogle.hex },
   meta: { title: siMeta.title, path: siMeta.path, hex: siMeta.hex },
   udacity: { title: siUdacity.title, path: siUdacity.path, hex: siUdacity.hex },
@@ -142,6 +150,12 @@ export type UIIconName =
   | "check"
   | "sitemap"
   | "bulb"
+  // About page chips: a 3D tool, motion work, and the degree's subjects
+  | "cube"
+  | "film"
+  | "megaphone"
+  | "chat"
+  | "target"
   | "sun"
   | "moon";
 
@@ -251,6 +265,36 @@ const STROKE_PATHS: Record<UIIconName, React.ReactNode> = {
       <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" />
       <path d="M9.5 19h5" />
       <path d="M10.5 21.5h3" />
+    </>
+  ),
+  cube: (
+    <>
+      <path d="M12 2.8 20 7.3v9.4l-8 4.5-8-4.5V7.3l8-4.5Z" />
+      <path d="M4.3 7.5 12 12l7.7-4.5" />
+      <path d="M12 12v9" />
+    </>
+  ),
+  film: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m10.3 9.2 4.7 2.8-4.7 2.8V9.2Z" />
+    </>
+  ),
+  megaphone: (
+    <>
+      <path d="M4 10.5v3a1 1 0 0 0 1 1h2.5l8 4v-13l-8 4H5a1 1 0 0 0-1 1Z" />
+      <path d="M18.5 9.5a4 4 0 0 1 0 5" />
+      <path d="M8 14.5v3.7a1.3 1.3 0 0 0 2.6 0v-2.4" />
+    </>
+  ),
+  chat: (
+    <path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4.4a8 8 0 1 1 15.1-4.1Z" />
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="0.75" />
     </>
   ),
   // Theme toggle

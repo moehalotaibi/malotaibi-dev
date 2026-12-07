@@ -1,16 +1,13 @@
-"use client";
-
-// Case studies — a stack of cards, one per study, in the same anatomy as
-// the profile card at the top of the page. Card internals live in
-// CaseStudyItem. Sits under UX Projects (Moe's order, 2026-11-18).
-// Magnetic all-studies pill below.
+// Case studies on the home page: the same work cards as UX Projects above
+// it, one per study, with the last tile leading to the full list. Sits
+// under UX Projects (Moe's order, 2026-11-18).
 
 import MotionReveal from "@/components/motion/motion-reveal";
 import { StaggerGroup, StaggerItem } from "@/components/motion/stagger";
 import SectionHeader from "@/components/section-header";
-import CaseStudyItem from "@/components/case-study-item";
+import { WorkCardAll } from "@/components/work/work-card";
+import { StudyWorkCard } from "@/components/work/work-cards";
 import { caseStudies } from "@/lib/content";
-import { PillLink } from "./motion-kit";
 
 export default function CaseStudiesSection() {
   return (
@@ -19,19 +16,24 @@ export default function CaseStudiesSection() {
         <SectionHeader id="case-studies" title="Case Studies" badge="list" />
       </MotionReveal>
       {/* relative + page background: the decorative spine passes behind the
-          whole stack instead of showing as dashes in the gaps. */}
-      <StaggerGroup className="relative space-y-3 bg-ink" stagger={0.07}>
-        {caseStudies.map((study, i) => (
-          <StaggerItem key={study.slug}>
-            <CaseStudyItem study={study} index={i + 1} />
+          whole grid instead of showing in the gaps between cards. */}
+      <StaggerGroup
+        className="relative grid gap-3 bg-ink sm:grid-cols-2 lg:grid-cols-3"
+        stagger={0.06}
+      >
+        {caseStudies.map((study) => (
+          <StaggerItem key={study.slug} className="h-full">
+            <StudyWorkCard study={study} />
           </StaggerItem>
         ))}
+        <StaggerItem className="h-full">
+          <WorkCardAll
+            href="/case-studies"
+            label="All case studies"
+            note={`${caseStudies.length} case studies`}
+          />
+        </StaggerItem>
       </StaggerGroup>
-      <MotionReveal delay={160}>
-        <div className="mt-10 text-center">
-          <PillLink href="/case-studies">All case studies</PillLink>
-        </div>
-      </MotionReveal>
     </section>
   );
 }

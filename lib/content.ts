@@ -318,10 +318,10 @@ export type CaseStudy = {
   /** External link, when the project is live. */
   link?: string;
   /**
-   * Thumbnail for the study's card on the home page. Pick a picture from
-   * INSIDE the study, not the project's cover: the cover already shows in
-   * the UX Projects gallery right above, and the same image twice on one
-   * page reads as a mistake. `fit: "contain"` centres a logo on `bg`.
+   * Picture for the study's card (home page and /case-studies). A 16:9
+   * cover fills the card's frame without cropping. Diwan, Sadu and Birr use
+   * their covers on Moe's word (2026-12-08): screens from inside the study
+   * were cut off by the frame. `fit: "contain"` centres a logo on `bg`.
    */
   cover?: { src: string; alt: string; fit?: "contain"; bg?: string };
 };
@@ -355,8 +355,8 @@ export const caseStudies: CaseStudy[] = [
     accent: "blue",
     link: "https://www.figma.com/design/k7VaZFKuYogds7pgZqx1j6/Agile-Advice-%E2%80%94-Company-Dashboard?node-id=9-643&t=efmu6scq9z5ymXhC-1",
     cover: {
-      src: "/work/diwan/d-home.jpg",
-      alt: "Diwan Home screen on the Mac",
+      src: "/work/diwan/cover.jpg",
+      alt: "Diwan cover: the Home screen on a Mac next to the iPhone app",
     },
   },
   {
@@ -382,8 +382,8 @@ export const caseStudies: CaseStudy[] = [
     accent: "amber",
     link: "https://www.figma.com/design/HD1IveeApm8xkEzwEN0qbo/Sadu?node-id=21-837&t=WjLZXEQcpNqHzDBX-1",
     cover: {
-      src: "/work/sadu/brand-elements.jpg",
-      alt: "Brand elements: Sadu zigzag, Najdi triangle band, success confetti, illustration style, illustrated avatars and card art",
+      src: "/work/sadu/hero-mockup.jpg",
+      alt: "Meet Sadu: the study's cover, with three screens of the wallet",
     },
   },
   {
@@ -408,8 +408,8 @@ export const caseStudies: CaseStudy[] = [
     accent: "green",
     link: "https://www.figma.com/design/qMB0T3uEgax2PXYJuZ3BGy/Birr-app-project?node-id=25-152&t=PL5gHRs6OOKjQHzx-1",
     cover: {
-      src: "/work/birr/parent.jpg",
-      alt: "Parent mode: dose due, confirmed and a little late",
+      src: "/work/birr-cover.jpg",
+      alt: "Birr cover: three screens of the app beside its Arabic name",
     },
   },
   {
@@ -691,6 +691,11 @@ export type BrandSlug =
   | "vercel"
   | "blender"
   | "miro"
+  // Tool chips on the study pages and work cards.
+  | "swift"
+  | "xcode"
+  | "tauri"
+  | "python"
   // Certificate issuers (profile card).
   | "google"
   | "meta"
@@ -761,6 +766,8 @@ export type Role = {
   title: string;
   /** Company / issuer. Empty string hides the suffix (education entries). */
   org: string;
+  /** Where it was: the second grey line on the right of an About row. */
+  place?: string;
   accent: Accent;
   details: string[];
   tags: string[];
@@ -776,6 +783,8 @@ export const roles: Role[] = [
     period: "03.2026 – Now",
     title: "UX Designer",
     org: "Agile Advice",
+    // The Diwan case study, in his words: "a consulting firm in Riyadh".
+    place: "Riyadh, Saudi Arabia",
     accent: "green",
     details: [
       "Leading the end-to-end UX design process for Agile Advice's digital products and client-facing platforms.",
@@ -792,6 +801,8 @@ export const roles: Role[] = [
     period: "08.2024 – 04.2025",
     title: "COOP Trainee, Internship",
     org: "Elm Company",
+    // Elm's head office. Not from Moe's own text: confirm with him.
+    place: "Riyadh, Saudi Arabia",
     accent: "cyan",
     details: [
       "Redesigned Elm Company's UI/UX using Figma and Spline, creating a modern, interactive interface with improved navigation and usability.",
@@ -800,7 +811,8 @@ export const roles: Role[] = [
       "Led the full UI/UX design of Elm's product \"OSTOUL\", including interactive prototypes, emphasizing user-centric design.",
       "Designed an AI application, simplifying human-AI interaction with intuitive flows and clean interface design.",
     ],
-    tags: ["UI/UX Design", "Figma", "Spline", "Wireframing", "Prototyping", "User Research", "Motion Graphics", "Design Thinking"],
+    // "Microsoft Office" added on Moe's word (2026-12-08).
+    tags: ["UI/UX Design", "Figma", "Spline", "Microsoft Office", "Wireframing", "Prototyping", "User Research", "Motion Graphics", "Design Thinking"],
     image: "/work/elm.jpg",
     imageAlt: "Elm Company",
     imageFit: "contain",
@@ -815,6 +827,7 @@ export const education: Role[] = [
     period: "08.2021 – 11.2024",
     title: "Imam Mohammed Ibn Saud University",
     org: "",
+    place: "Riyadh, Saudi Arabia",
     accent: "violet",
     details: ["Bachelor of Marketing and Communication"],
     tags: ["Marketing", "Communication", "Business", "Strategy"],
@@ -826,6 +839,7 @@ export const education: Role[] = [
     period: "2026",
     title: "Udacity · User Experience Nanodegree Program",
     org: "",
+    place: "Online",
     accent: "amber",
     details: [
       "Completed end-to-end UX case studies including research, wireframing, prototyping, and usability testing.",

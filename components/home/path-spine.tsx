@@ -48,15 +48,22 @@ type Point = { x: number; y: number };
 // tech stack 4752 · commits 5087, container 6346 → ×4000/6346.)
 // (Skills became a row of four icon-tile cards: skills 1636 · projects 2366 ·
 // case studies 3298 · tech stack 4524 · commits 4858, container 6117 →
-// ×4000/6117. Re-measure with the section tops whenever a section changes
-// height; the numbers below are only right for the layout they came from.)
+// ×4000/6117.)
+// (2026-12-08: both lists became grids of work cards, three across: skills
+// 1636 · projects 2366 · case studies 3611 · tech stack 4536 · commits 4870,
+// container 6129 → ×4000/6129. Re-measure with the section tops whenever a
+// section changes height; the numbers below are only right for the layout
+// they came from.)
+// (Later the same day the profile card took the About page's design and
+// got shorter: skills 1601 · projects 2331 · case studies 3576 · tech stack
+// 4501 · commits 4835, container 6094 → ×4000/6094.)
 const WAYPOINTS: Point[] = [
-  { x: 500, y: 586 }, // start — just under the certification chip
-  { x: 892, y: 1070 }, // intro → skills
-  { x: 108, y: 1547 }, // skills → projects
-  { x: 892, y: 2157 }, // projects → case studies
-  { x: 108, y: 2958 }, // case studies → tech stack
-  { x: 500, y: 3177 }, // end — top of the commits graph
+  { x: 500, y: 588 }, // start — just under the certification chip
+  { x: 892, y: 1051 }, // intro → skills
+  { x: 108, y: 1530 }, // skills → projects
+  { x: 892, y: 2347 }, // projects → case studies
+  { x: 108, y: 2954 }, // case studies → tech stack
+  { x: 500, y: 3174 }, // end — top of the commits graph
 ];
 
 const ANCHORS = WAYPOINTS.slice(1);

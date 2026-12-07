@@ -48,6 +48,8 @@ const config: Config = {
         // Display = same Hanken Grotesk family; headings differ by weight.
         display: ["var(--font-sans)", "system-ui", "sans-serif"],
         wordmark: ["var(--font-wordmark)", "var(--font-sans)", "sans-serif"],
+        // Study pages only; the variable comes from components/work/serif.ts.
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
       fontSize: {
         // Deliberate scale — nothing between these steps

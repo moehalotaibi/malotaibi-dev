@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import MotionReveal from "@/components/motion/motion-reveal";
 import ProjectStatus from "@/components/project-status";
-import ShotFrame from "@/components/shot-frame";
-import CaseSection from "@/components/work/case-section";
-import ReadingProgress from "@/components/work/reading-progress";
-import VisitPill from "@/components/work/visit-pill";
+import SectionPill from "@/components/work/section-pill";
+import StudySection, { Figure } from "@/components/work/study-blocks";
+import {
+  linkLabel,
+  STUDY_ID,
+  StudyFacts,
+  StudyHeader,
+  StudyPager,
+  StudyShell,
+} from "@/components/work/study-page";
+import { imageSizes } from "@/lib/case-image-sizes";
 import { projects } from "@/lib/content";
 import type { CaseSection as CaseSectionData } from "@/lib/case-studies";
 import { projectShots } from "@/lib/project-shots";
-import { ACCENT_HEX, accentText } from "@/lib/accents";
 
 // Project page — one per UX project that is not a case study (those link to
 // /case-studies/[slug]; NYX keeps its own page beside this folder). Same
@@ -71,117 +75,79 @@ export default async function ProjectPage({ params }: { params: Params }) {
     });
   }
 
+  const coverSize = project.image ? imageSizes[project.image] : undefined;
+
+  // Neighbours in the order of the UX Projects list; a project that is a
+  // case study links to its study.
+  const index = projects.indexOf(project);
+  const toLink = (p: (typeof projects)[number] | undefined) =>
+    p?.detailHref ? { href: p.detailHref, title: p.title } : undefined;
+
   return (
     <>
-      <ReadingProgress colorHex={ACCENT_HEX[project.accent]} />
-      {project.href ? (
-        <VisitPill
-          href={project.href}
+      <StudyShell>
+        <StudyHeader
+          back={{ href: "/projects", label: "Back to UX Projects" }}
+          tag={project.category}
           title={project.title}
-          accent={project.accent}
+          titleLength={project.title.length}
+          subtitle={lead}
+          meta={<ProjectStatus status={project.year} />}
+          stack={project.stack}
+          href={project.href}
+        />
+
+        {project.image && coverSize ? (
+          <div className="mt-8">
+            <Figure
+              image={{
+                src: project.image,
+                alt: project.imageAlt ?? project.title,
+                width: coverSize[0],
+                height: coverSize[1],
+              }}
+              eager
+            />
+          </div>
+        ) : null}
+
+        <div className="mt-8">
+          <StudyFacts
+            items={[
+              { label: "Type", value: project.category },
+              { label: "Status", value: project.year },
+              { label: "Tools", value: project.stack },
+            ]}
+          />
+        </div>
+
+        {sections.map((section, sectionIndex) => (
+          <StudySection
+            key={section.id}
+            section={section}
+            index={sectionIndex}
+          />
+        ))}
+
+        <StudyPager
+          label="More projects"
+          previous={toLink(projects[index - 1])}
+          next={toLink(projects[index + 1])}
+          all={{ href: "/projects", title: "All projects" }}
+        />
+      </StudyShell>
+
+      {sections.length > 1 ? (
+        <SectionPill
+          targetId={STUDY_ID}
+          sections={sections.map(({ id, title }) => ({ id, title }))}
+          link={
+            project.href
+              ? { href: project.href, label: linkLabel(project.href) }
+              : undefined
+          }
         />
       ) : null}
-
-      {/* Hero */}
-      <section className="shell pb-16 pt-24 md:pt-28">
-        <MotionReveal>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="pill">{project.category}</span>
-          </div>
-        </MotionReveal>
-
-        <MotionReveal delay={80}>
-          <h1 className="mt-8 max-w-[28ch] font-display text-h1 font-semibold text-cream">
-            {project.title}
-          </h1>
-        </MotionReveal>
-
-        <MotionReveal delay={140} y={12}>
-          <p className="mt-6 max-w-[60ch] text-lead text-paper-mid">{lead}</p>
-        </MotionReveal>
-
-        {/* Meta strip */}
-        <MotionReveal delay={200} y={10}>
-          <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-6 md:grid-cols-4">
-            <div>
-              <span className="label block">Type</span>
-              <span className="mt-1 block text-meta text-paper">
-                {project.category}
-              </span>
-            </div>
-            <div>
-              <span className="label block">Status</span>
-              <ProjectStatus status={project.year} className="mt-1.5" />
-            </div>
-            <div>
-              <span className="label block">Tools</span>
-              <span className="mt-1 block text-meta text-paper">
-                {project.stack}
-              </span>
-            </div>
-            {project.href ? (
-              <div>
-                <span className="label block">Link</span>
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`-mb-2.5 -mt-1.5 inline-block py-2.5 text-meta ${accentText[project.accent]} transition-opacity hover:opacity-75`}
-                >
-                  Visit &rarr;
-                </a>
-              </div>
-            ) : null}
-          </div>
-        </MotionReveal>
-
-        {/* Cover */}
-        {project.image ? (
-          <MotionReveal delay={260} y={14}>
-            <div className="mt-14">
-              <ShotFrame
-                title={project.title}
-                image={project.image}
-                imageAlt={project.imageAlt}
-                sizes="(min-width: 1200px) 1104px, calc(100vw - 2.5rem)"
-              />
-            </div>
-          </MotionReveal>
-        ) : null}
-      </section>
-
-      {/* Sections — the case studies' editorial shell. */}
-      {sections.map((section, sectionIndex) => (
-        <CaseSection
-          key={section.id}
-          section={section}
-          index={sectionIndex}
-          accent={project.accent}
-        />
-      ))}
-
-      {/* CTA */}
-      <section className="shell pb-section">
-        <MotionReveal>
-          <div className="card px-6 py-14 text-center md:py-20">
-            <h2 className="font-display text-h2 font-semibold text-cream">
-              Want to go deeper?
-            </h2>
-            <p className="mx-auto mt-4 max-w-[44ch] text-body text-paper-mid">
-              Get in touch for the full walkthrough, or browse the rest of the
-              work.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/contact" className="pill pill-solid">
-                Let&apos;s Talk
-              </Link>
-              <Link href="/projects" className="pill">
-                All projects
-              </Link>
-            </div>
-          </div>
-        </MotionReveal>
-      </section>
     </>
   );
 }
