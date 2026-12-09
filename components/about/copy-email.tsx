@@ -5,36 +5,17 @@
 // seconds. If the clipboard is not available nothing happens: the mail
 // icon in the row below still opens a message.
 
-import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "@/components/contact/contact-icons";
 import { site } from "@/lib/content";
+import { useCopied } from "@/lib/use-copied";
 
 export default function CopyEmail() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(site.email);
-      setCopied(true);
-      if (timer.current !== null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable: leave the icon as it is.
-    }
-  };
+  const [copied, copy] = useCopied(site.email);
 
   return (
     <button
       type="button"
-      onClick={onCopy}
+      onClick={copy}
       aria-label={`Copy email address ${site.email}`}
       className="group inline-flex items-center gap-1.5 text-paper-mid transition-colors hover:text-cream"
     >

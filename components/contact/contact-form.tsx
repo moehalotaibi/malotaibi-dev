@@ -4,25 +4,30 @@
 // land in Moe's inbox (no mail app). Client-direct is deliberate: their API
 // sits behind Cloudflare bot checks that reject server-side relays, and the
 // access key is public-by-design (domain-locked on their side). The server
-// page passes the key in from env. Same card chrome as the old mailto form,
-// with name / email / phone fields, inline validation, and idle → sending →
-// success/error states. On failure a mailto link keeps a way out. The
+// page passes the key in from env. Drawn like a mail compose window on the
+// contact sheet's grid: a "To" line, then one hairline-divided row per
+// field with its grey label on the left and no box around the input, the
+// message, and a footer with the note and the send button. The row being
+// typed in tints and gets a bar on its left edge. Name / email / phone /
+// message, inline validation, and idle → sending → success/error states.
+// On failure a mailto link keeps a way out. The
 // hidden "botcheck" input is a bot honeypot (never name it anything a
 // browser might autofill — "company" once swallowed a real message): filled in → fake success,
-// nothing sent. Static under reduced motion.
+// nothing sent.
 
-import { useRef, useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { motion } from "motion/react";
-import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
-import Magnetic from "@/components/motion/magnetic";
+import { BUTTON_OUTLINE, BUTTON_SOLID } from "@/components/about/profile-parts";
+import { StatusBadge } from "@/components/about/row-parts";
 import { UI } from "@/components/icons";
 import { contact, site } from "@/lib/content";
+import { SHEET, SHEET_LABEL, SHEET_ROW } from "./contact-sheet";
 
-const SPRING = { type: "spring", stiffness: 380, damping: 26 } as const;
-
+// No box of its own: the row is the field. 16px type on phones, because
+// iOS zooms the page into any smaller field.
 const FIELD_CLASS =
-  "mt-3 block w-full rounded-xl border bg-raised px-4 py-3 text-body text-paper placeholder:text-paper-dim";
+  "block w-full bg-transparent py-3 text-base leading-6 text-cream outline-none placeholder:text-paper-dim sm:text-[0.9375rem]";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
@@ -49,7 +54,7 @@ function validate(values: Record<FieldName, string>): Errors {
   return errors;
 }
 
-/** Label + input wrapper — error text sits under the field in accent-pink. */
+/** One row of the window: the label, the field, and its error under it. */
 function Field({
   id,
   label,
@@ -64,27 +69,37 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="label block">
-          {label}
-        </label>
-        {hint ? (
-          <span className="label normal-case text-paper-dim">{hint}</span>
+    <div
+      className={`${SHEET_ROW} items-start transition-colors focus-within:bg-tint/[0.035] ${
+        error
+          ? "shadow-[inset_2px_0_0_rgb(var(--c-pink))]"
+          : "focus-within:shadow-[inset_2px_0_0_rgb(var(--c-cream))]"
+      }`}
+    >
+      <label htmlFor={id} className={`${SHEET_LABEL} py-3`}>
+        {label}
+      </label>
+      <div className="min-w-0 flex-1">
+        {children}
+        {error ? (
+          <p
+            id={`${id}-error`}
+            className="-mt-1.5 pb-2.5 text-[0.8125rem] leading-5 text-accent-pink"
+          >
+            {error}
+          </p>
         ) : null}
       </div>
-      {children}
-      {error ? (
-        <p id={`${id}-error`} className="mt-2 text-meta text-accent-pink">
-          {error}
-        </p>
+      {hint ? (
+        <span className="shrink-0 py-3 text-xs leading-6 text-paper-mid">
+          {hint}
+        </span>
       ) : null}
     </div>
   );
 }
 
 export default function ContactForm({ accessKey }: { accessKey: string }) {
-  const reduced = useReducedMotionSafe();
   const [values, setValues] = useState<Record<FieldName, string>>({
     name: "",
     email: "",
@@ -94,15 +109,19 @@ export default function ContactForm({ accessKey }: { accessKey: string }) {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const formRef = useRef<HTMLFormElement>(null);
+  const sentRef = useRef<HTMLDivElement>(null);
+
+  // The form leaves the page once the message is sent: hand the keyboard
+  // focus to the confirmation so it is not dropped.
+  useEffect(() => {
+    if (status === "success") sentRef.current?.focus();
+  }, [status]);
 
   const setValue = (field: FieldName, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     // Clear a field's error as soon as it's edited again.
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
-
-  const fieldClass = (field: FieldName) =>
-    `${FIELD_CLASS} ${errors[field] ? "border-accent-pink" : "border-rule"}`;
 
   const ariaProps = (field: FieldName) =>
     errors[field]
@@ -177,38 +196,21 @@ export default function ContactForm({ accessKey }: { accessKey: string }) {
   // ---------------------------------------------------------- success
   if (status === "success") {
     return (
-      <motion.div
-        className="card flex min-h-[20rem] max-w-2xl flex-col items-start justify-center gap-6 p-8"
-        {...(reduced ? {} : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 } })}
-        transition={SPRING}
+      <div
+        ref={sentRef}
+        tabIndex={-1}
         role="status"
+        className="flex flex-col items-start gap-3 rounded-xl border border-rule bg-raised px-4 py-4 outline-none"
       >
-        {/* Same chip chrome as the hero's "Let's Connect" status. */}
-        <span className="flex items-center gap-2.5 rounded-full border border-rule-strong bg-ink/70 px-5 py-3 font-sans text-[0.9375rem] font-medium text-cream">
-          <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-green opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent-green" />
-          </span>
-          {contact.form.success.chip}
-        </span>
-        <p className="max-w-[40ch] text-body text-paper-mid">
+        {/* The same green chip as the current job on the About page. */}
+        <StatusBadge>{contact.form.success.chip}</StatusBadge>
+        <p className="text-sm leading-5 text-paper-mid">
           {contact.form.success.body}
         </p>
-        <Magnetic>
-          <motion.button
-            type="button"
-            onClick={reset}
-            className="pill min-h-11"
-            {...(reduced
-              ? {}
-              : { whileHover: { scale: 1.04 }, whileTap: { scale: 0.97 } })}
-            transition={SPRING}
-          >
-            {contact.form.success.again}
-            <UI name="arrow-right" className="h-3.5 w-3.5" />
-          </motion.button>
-        </Magnetic>
-      </motion.div>
+        <button type="button" onClick={reset} className={BUTTON_OUTLINE}>
+          {contact.form.success.again}
+        </button>
+      </div>
     );
   }
 
@@ -216,13 +218,25 @@ export default function ContactForm({ accessKey }: { accessKey: string }) {
 
   // ------------------------------------------------------------- form
   return (
-    <form
-      ref={formRef}
-      onSubmit={onSubmit}
-      className="card relative max-w-2xl p-6 sm:p-8"
-      noValidate
-    >
-      <div className="grid gap-6 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={onSubmit} className={`relative ${SHEET}`} noValidate>
+      <div className="divide-y divide-rule">
+        {/* Who it goes to. Not a field: it only ever goes to Moe. */}
+        <div className={`${SHEET_ROW} min-h-12 items-center`}>
+          <span className={SHEET_LABEL}>{contact.form.toLabel}</span>
+          <span className="flex min-w-0 items-center gap-2 text-[0.9375rem] font-medium leading-6 text-cream">
+            <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-rule bg-ink">
+              <Image
+                src="/work/mohammed-avatar.jpg"
+                alt=""
+                fill
+                sizes="24px"
+                className="object-cover object-top"
+              />
+            </span>
+            <span className="truncate">{site.fullName}</span>
+          </span>
+        </div>
+
         <Field
           id="contact-name"
           label={contact.form.nameLabel}
@@ -236,7 +250,7 @@ export default function ContactForm({ accessKey }: { accessKey: string }) {
             value={values.name}
             onChange={(e) => setValue("name", e.target.value)}
             placeholder={contact.form.namePlaceholder}
-            className={fieldClass("name")}
+            className={FIELD_CLASS}
             {...ariaProps("name")}
           />
         </Field>
@@ -254,50 +268,46 @@ export default function ContactForm({ accessKey }: { accessKey: string }) {
             value={values.email}
             onChange={(e) => setValue("email", e.target.value)}
             placeholder={contact.form.emailPlaceholder}
-            className={fieldClass("email")}
+            className={FIELD_CLASS}
             {...ariaProps("email")}
           />
         </Field>
 
-        <div className="sm:col-span-2">
-          <Field
+        <Field
+          id="contact-phone"
+          label={contact.form.phoneLabel}
+          hint={contact.form.phoneHint}
+          error={errors.phone}
+        >
+          <input
             id="contact-phone"
-            label={contact.form.phoneLabel}
-            hint={contact.form.phoneHint}
-            error={errors.phone}
-          >
-            <input
-              id="contact-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              value={values.phone}
-              onChange={(e) => setValue("phone", e.target.value)}
-              placeholder={contact.form.phonePlaceholder}
-              className={fieldClass("phone")}
-              {...ariaProps("phone")}
-            />
-          </Field>
-        </div>
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            value={values.phone}
+            onChange={(e) => setValue("phone", e.target.value)}
+            placeholder={contact.form.phonePlaceholder}
+            className={FIELD_CLASS}
+            {...ariaProps("phone")}
+          />
+        </Field>
 
-        <div className="sm:col-span-2">
-          <Field
+        <Field
+          id="contact-message"
+          label={contact.form.messageLabel}
+          error={errors.message}
+        >
+          <textarea
             id="contact-message"
-            label={contact.form.messageLabel}
-            error={errors.message}
-          >
-            <textarea
-              id="contact-message"
-              name="message"
-              rows={6}
-              value={values.message}
-              onChange={(e) => setValue("message", e.target.value)}
-              placeholder={contact.form.messagePlaceholder}
-              className={`${fieldClass("message")} resize-y`}
-              {...ariaProps("message")}
-            />
-          </Field>
-        </div>
+            name="message"
+            rows={6}
+            value={values.message}
+            onChange={(e) => setValue("message", e.target.value)}
+            placeholder={contact.form.messagePlaceholder}
+            className={`${FIELD_CLASS} min-h-[9rem] resize-y`}
+            {...ariaProps("message")}
+          />
+        </Field>
       </div>
 
       {/* Honeypot — invisible to people (and their screen readers), tempting
@@ -317,35 +327,44 @@ export default function ContactForm({ accessKey }: { accessKey: string }) {
         />
       </div>
 
-      <div className="mt-8">
-        <Magnetic>
-          <motion.button
-            type="submit"
-            disabled={sending}
-            className="pill pill-solid min-h-11 disabled:opacity-40 disabled:hover:border-cream disabled:hover:bg-cream disabled:hover:text-ink"
-            {...(reduced || sending
-              ? {}
-              : { whileHover: { scale: 1.04 }, whileTap: { scale: 0.97 } })}
-            transition={SPRING}
-          >
-            {sending ? contact.form.sending : contact.form.submit}
-            <UI name="arrow-right" className="h-3.5 w-3.5" />
-          </motion.button>
-        </Magnetic>
-
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-rule bg-ink/50 px-3.5 py-2.5 sm:px-4">
         {status === "error" ? (
-          <p className="mt-4 text-meta text-accent-pink" role="alert">
+          <p className="text-sm leading-5 text-accent-pink" role="alert">
             {contact.form.error.line}{" "}
             <a
               href={`mailto:${site.email}`}
-              className="inline-flex min-h-11 items-center gap-1 align-baseline font-medium text-paper underline decoration-rule-strong underline-offset-4 transition-colors hover:decoration-paper"
+              className="font-medium text-cream underline decoration-rule-strong underline-offset-4 transition-colors hover:decoration-paper"
             >
               {contact.form.error.mailto}
             </a>
           </p>
         ) : (
-          <p className="label mt-3">{contact.form.note}</p>
+          <p className="text-[0.8125rem] leading-5 text-paper-mid">
+            {contact.form.note}
+          </p>
         )}
+
+        <button
+          type="submit"
+          disabled={sending}
+          className={`${BUTTON_SOLID} ms-auto disabled:opacity-40`}
+        >
+          {/* Both labels share one cell, so the button keeps its width
+              when the label turns to "Sending". */}
+          <span className="grid">
+            <span
+              className={`col-start-1 row-start-1 ${sending ? "invisible" : ""}`}
+            >
+              {contact.form.submit}
+            </span>
+            <span
+              className={`col-start-1 row-start-1 ${sending ? "" : "invisible"}`}
+            >
+              {contact.form.sending}
+            </span>
+          </span>
+          <UI name="arrow-right" className="h-3.5 w-3.5" />
+        </button>
       </div>
     </form>
   );

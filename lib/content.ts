@@ -978,27 +978,27 @@ export const footerContent = {
 // come from `site` above.
 
 export const contact = {
-  eyebrow: "// Say hello",
   methods: {
     email: "Email",
     phone: "Phone",
     location: "Location",
   },
-  elsewhereLabel: "// Elsewhere",
+  elsewhereLabel: "Elsewhere",
   form: {
-    label: "// Write a message",
+    label: "Write a message",
+    toLabel: "To",
     nameLabel: "Name",
     namePlaceholder: "Your name",
     emailLabel: "Email",
     emailPlaceholder: "you@example.com",
     phoneLabel: "Phone",
-    phoneHint: "// optional",
+    phoneHint: "optional",
     phonePlaceholder: "+966 5xx xxx xxx",
     messageLabel: "Message",
     messagePlaceholder: "What are we making?",
     submit: "Send Message",
     sending: "Sending…",
-    note: "// goes straight to my inbox",
+    note: "Goes straight to my inbox",
     errors: {
       name: "Please add your name.",
       email: "Please add a valid email.",
